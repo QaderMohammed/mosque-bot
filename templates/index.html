@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🕌 Mosque Assistant Bot</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f4f0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .chat-container {
+            width: 100%;
+            max-width: 700px;
+            height: 90vh;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chat-header {
+            background: #1F6B3A;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .chat-header h1 { font-size: 22px; }
+        .chat-header p { font-size: 13px; opacity: 0.85; margin-top: 4px; }
+
+        .quick-buttons {
+            display: flex;
+            gap: 8px;
+            padding: 12px 16px;
+            background: #f9f9f9;
+            border-bottom: 1px solid #eee;
+            flex-wrap: wrap;
+        }
+
+        .quick-btn {
+            background: #e8f5e9;
+            border: 1px solid #1F6B3A;
+            color: #1F6B3A;
+            padding: 6px 14px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .quick-btn:hover { background: #1F6B3A; color: white; }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 12px 16px;
+            border-radius: 16px;
+            font-size: 14px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+        }
+
+        .bot-message {
+            background: #f0f7f2;
+            border: 1px solid #c8e6c9;
+            color: #1a1a1a;
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+        }
+
+        .user-message {
+            background: #1F6B3A;
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+        }
+
+        .message-label {
+            font-size: 11px;
+            color: #888;
+            margin-bottom: 4px;
+        }
+
+        .user-wrapper { align-self: flex-end; text-align: right; }
+        .bot-wrapper { align-self: flex-start; }
+
+        .typing {
+            background: #f0f7f2;
+            border: 1px solid #c8e6c9;
+            padding: 12px 16px;
+            border-radius: 16px;
+            align-self: flex-start;
+            color: #888;
+            font-size: 14px;
+            border-bottom-left-radius: 4px;
+        }
+
+        .chat-input {
+            display: flex;
+            padding: 16px;
+            gap: 10px;
+            border-top: 1px solid #eee;
+            background: white;
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid #ddd;
+            border-radius: 24px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .chat-input input:focus { border-color: #1F6B3A; }
+
+        .chat-input button {
+            background: #1F6B3A;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 24px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .chat-input button:hover { background: #155228; }
+
+        .hint {
+            text-align: center;
+            font-size: 12px;
+            color: #aaa;
+            padding: 0 16px 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="chat-header">
+            <h1>🕌 Mosque Assistant Bot</h1>
+            <p>As-salamu alaykum! Ask me anything about Islam.</p>
+        </div>
+
+        <div class="quick-buttons">
+            <button class="quick-btn" onclick="sendQuick('prayer')">🕌 Prayer Times</button>
+            <button class="quick-btn" onclick="sendQuick('events')">📅 Events</button>
+            <button class="quick-btn" onclick="sendQuick('quran 1 1')">📖 Al-Fatiha</button>
+            <button class="quick-btn" onclick="sendQuick('quran 18 1')">📖 Al-Kahf</button>
+            <button class="quick-btn" onclick="sendQuick('What are the 5 pillars of Islam?')">🤲 5 Pillars</button>
+        </div>
+
+        <div class="chat-messages" id="chatMessages">
+            <div class="bot-wrapper">
+                <div class="message-label">🕌 Mosque Bot</div>
+                <div class="message bot-message">As-salamu alaykum wa rahmatullahi wa barakatuh! 🌙
+
+I am your Mosque Assistant. I can help you with:
+- Type <b>prayer</b> — Today's prayer times
+- Type <b>events</b> — Upcoming mosque events
+- Type <b>quran 18 1</b> — Quran verse lookup
+- Or ask me any Islamic question!</div>
+            </div>
+        </div>
+
+        <p class="hint">Try: "prayer" • "events" • "quran 2 255" • "What is Zakat?"</p>
+
+        <div class="chat-input">
+            <input type="text" id="userInput" placeholder="Type your message..." onkeypress="handleKey(event)" />
+            <button onclick="sendMessage()">Send</button>
+        </div>
+    </div>
+
+    <script>
+        function handleKey(e) {
+            if (e.key === "Enter") sendMessage();
+        }
+
+        function sendQuick(text) {
+            document.getElementById("userInput").value = text;
+            sendMessage();
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById("userInput");
+            const message = input.value.trim();
+            if (!message) return;
+
+            appendMessage(message, "user");
+            input.value = "";
+
+            const typing = appendTyping();
+
+            try {
+                const response = await fetch("/chat", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ message })
+                });
+                const data = await response.json();
+                typing.remove();
+                appendMessage(data.reply, "bot");
+            } catch (error) {
+                typing.remove();
+                appendMessage("Sorry, something went wrong. Please try again.", "bot");
+            }
+        }
+
+        function appendMessage(text, sender) {
+            const messages = document.getElementById("chatMessages");
+            const wrapper = document.createElement("div");
+            wrapper.className = sender === "user" ? "user-wrapper" : "bot-wrapper";
+
+            const label = document.createElement("div");
+            label.className = "message-label";
+            label.textContent = sender === "user" ? "You" : "🕌 Mosque Bot";
+
+            const msg = document.createElement("div");
+            msg.className = `message ${sender}-message`;
+            msg.innerHTML = text.replace(/\n/g, "<br>");
+
+            wrapper.appendChild(label);
+            wrapper.appendChild(msg);
+            messages.appendChild(wrapper);
+            messages.scrollTop = messages.scrollHeight;
+        }
+
+        function appendTyping() {
+            const messages = document.getElementById("chatMessages");
+            const typing = document.createElement("div");
+            typing.className = "typing";
+            typing.textContent = "🕌 Mosque Bot is typing...";
+            messages.appendChild(typing);
+            messages.scrollTop = messages.scrollHeight;
+            return typing;
+        }
+    </script>
+</body>
+</html>
